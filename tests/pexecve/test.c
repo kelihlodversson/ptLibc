@@ -61,12 +61,22 @@ static void test_legacy_wrapper(const char *path)
     static const char *const inherited[] = {"INHERITED=1", NULL};
     static const char *const explicit_env[] = {"KEY=two words", "FLAG=", NULL};
     static const char *const extended[] = {"chosen name", "", "two words", "", NULL};
+    static const char *const prg_classic[] = {
+        "C:\\APP.PRG", "", "two words", "literal\"quote", NULL
+    };
+    static const char *const prg_extended[] = {
+        "legacy name", "", "two words", "literal\"quote", "123456", NULL
+    };
     static const char *const path_only[] = {"C:\\APP.PRG", NULL};
     static const char *const empty[] = {NULL};
     static const char block[] = "KEY=two words\0FLAG=\0ARGV=NULL:1,3\0chosen name\0 \0two words\0 \0";
+    static const char prg_block[] = "KEY=two words\0FLAG=\0ARGV=\0ignored\0";
+    static const char prg_extended_block[] = "KEY=two words\0FLAG=\0ARGV=NULL:1\0legacy name\0"
+                                             "placeholder\0two words\0literal\"quote\0" "123456\0";
     static char *current_env[] = {"INHERITED=1", NULL};
     char **saved_environ = environ;
     char tail[sizeof(text)], full_tail[127], oversized[32768];
+    char prg_tail[] = "\0\"\" \"two words\" 'literal\"quote'\rignored";
     const char *max_argv[65];
     int i, calls;
 
@@ -89,6 +99,18 @@ static void test_legacy_wrapper(const char *path)
     expected_mode = 200;
     native_result = -32;
     assert(Pexec(200, path, "\177", block) == -32);
+
+    /* A classic caller's tail takes precedence over an ARGV block unless
+     * the length byte is 127. Overlay must preserve the decoded vector. */
+    prg_tail[0] = sizeof(prg_tail) - 1;
+    expected_mode = 0;
+    legacy_argv = prg_classic;
+    native_result = 79;
+    assert(Pexec(0, path, prg_tail, prg_block) == 79);
+    expected_mode = 200;
+    legacy_argv = prg_extended;
+    native_result = -33;
+    assert(Pexec(200, path, "\177", prg_extended_block) == -33);
 
     expected_mode = 0;
     legacy_argv = path_only;
