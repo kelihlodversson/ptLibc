@@ -194,12 +194,22 @@ returned by the network interface controls.
 scope ID separately. `inet_ntop` formats numeric addresses, including
 IPv4-mapped IPv6 addresses. Neither function depends on a resolver.
 
+On IP-enabled ptOS kernels, `<net/if.h>` provides `if_nametoindex` and
+`if_indextoname` for registered XIF interfaces. Names use the exact driver
+name followed by the decimal unit, such as `vnet0`. A driver name ending
+in a digit uses a colon before the unit, such as `tap9:3`.
+The index is the stable XIF ID used by `sin6_scope_id`. Use an
+`IF_NAMESIZE`-byte buffer for `if_indextoname`. Builds with 16-bit `int`
+report `EOVERFLOW` if an ID cannot fit in the standard unsigned return
+type. The helpers use the version-one ptOS controls and propagate an
+unsupported kernel's error.
+
 ## Testing and contributing
 
 Run the hosted syscall and compatibility tests from the repository root.
 
 ```sh
-for suite in dirent exit fpoll_time64 getcookie getcwd inet pexecve pty; do
+for suite in dirent exit fpoll_time64 getcookie getcwd inet net_if pexecve pty; do
     python3 "tests/$suite/test.py" || exit 1
 done
 ```

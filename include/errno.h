@@ -22,6 +22,8 @@ int *__errno_location(void);
 #define EXDEV  48
 #define EOVERFLOW 122
 #define ENODEV  15
+#define ENXIO   46
+#define EIO     90
 #define EINVAL  25
 #define ENOMEM  39
 #define EFAULT  40
