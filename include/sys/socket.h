@@ -12,10 +12,12 @@ typedef uint32_t socklen_t;
 #define AF_UNIX   1
 #define AF_LOCAL  AF_UNIX
 #define AF_INET   2
+#define AF_INET6  10
 #define PF_UNSPEC AF_UNSPEC
 #define PF_UNIX   AF_UNIX
 #define PF_LOCAL  AF_LOCAL
 #define PF_INET   AF_INET
+#define PF_INET6  AF_INET6
 
 #define SOCK_STREAM    1
 #define SOCK_DGRAM     2
@@ -24,10 +26,12 @@ typedef uint32_t socklen_t;
 #define SOCK_SEQPACKET 5
 
 #define SOL_SOCKET   0xffff
+#define SO_REUSEADDR 2
 #define SO_TYPE      3
 #define SO_ERROR     4
 #define SO_SNDBUF    7
 #define SO_RCVBUF    8
+#define SO_KEEPALIVE 9
 #define SO_PEERCRED  17
 #define SO_ACCEPTCONN 30
 #define SCM_RIGHTS   1
@@ -51,6 +55,11 @@ struct sockaddr {
     sa_family_t sa_family;
     char sa_data[14];
 };
+
+struct sockaddr_storage {
+    sa_family_t ss_family;
+    uint8_t __ss_padding[126];
+} __attribute__((aligned(4)));
 
 struct ucred {
     int32_t pid, uid, gid;

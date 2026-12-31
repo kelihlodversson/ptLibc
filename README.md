@@ -181,12 +181,25 @@ On ptOS, the MiNT `Dopendir` result is the native directory fd zero-extended to 
 
 On native m68k, ARM and x32, legacy source can use `Fsfirst`/`Fsnext` through `<mint/osbind.h>`. Searches use the current DTA, return short aliases and DOS metadata, and release the handle on replacement or exhaustion. Emulators can explicitly own and close a search cursor through `<mint/dossearch.h>`.
 
+## IP socket addresses
+
+Use `<sys/socket.h>`, `<netinet/in.h>` and `<arpa/inet.h>` for BSD IPv4 and
+IPv6 socket addresses and numeric conversion. The address structures are
+16 bytes for IPv4 and 28 bytes for IPv6. Family values and IPv6 scope IDs use
+native byte order. Ports, IP addresses and IPv6 flow information use network
+byte order. On ptOS, a link-local IPv6 scope ID is the stable interface ID
+returned by the network interface controls.
+
+`inet_pton` parses numeric IPv4 and IPv6 addresses. A caller sets an IPv6
+scope ID separately. `inet_ntop` formats numeric addresses, including
+IPv4-mapped IPv6 addresses. Neither function depends on a resolver.
+
 ## Testing and contributing
 
 Run the hosted syscall and compatibility tests from the repository root.
 
 ```sh
-for suite in dirent exit fpoll_time64 getcookie getcwd pexecve pty; do
+for suite in dirent exit fpoll_time64 getcookie getcwd inet pexecve pty; do
     python3 "tests/$suite/test.py" || exit 1
 done
 ```

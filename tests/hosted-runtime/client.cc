@@ -1,3 +1,4 @@
+#include <arpa/inet.h>
 #include <dirent.h>
 #include <errno.h>
 #include <pthread.h>
@@ -183,6 +184,23 @@ static void exercise_filesystem()
     check(stat64(renamed, &info) == -1 && errno == ENOENT, "missing file");
 }
 
+static void exercise_numeric_addresses()
+{
+    in_addr ipv4{};
+    in6_addr ipv6{};
+    char text[INET6_ADDRSTRLEN];
+    const uint8_t bytes[] = {192, 0, 2, 1};
+
+    check(inet_pton(AF_INET, "192.0.2.1", &ipv4) == 1 &&
+          !memcmp(&ipv4.s_addr, bytes, sizeof(bytes)) &&
+          ntohl(ipv4.s_addr) == 0xc0000201UL, "numeric IPv4 network byte order");
+    check(inet_pton(AF_INET6, "::ffff:192.0.2.1", &ipv6) == 1 &&
+          ipv6.s6_addr[10] == 0xff && ipv6.s6_addr[11] == 0xff &&
+          !memcmp(ipv6.s6_addr + 12, bytes, sizeof(bytes)) &&
+          inet_ntop(AF_INET6, &ipv6, text, sizeof(text)) == text &&
+          !strcmp(text, "::ffff:192.0.2.1"), "numeric mapped IPv6 round trip");
+}
+
 int main()
 {
     pthread_t first, second, detached, sleeper;
@@ -233,6 +251,7 @@ int main()
     check(pthread_join(sleeper, nullptr) == 0, "join timer");
     check(settimeofday(&original, nullptr) == 0, "restore realtime clock");
 
+    exercise_numeric_addresses();
     exercise_filesystem();
     Cconws("Hosted runtime client: PASS\r\n");
     return 0;
